@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DECKYARD — o'z DJ stoling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c0c0f;
+    --panel: #16161b;
+    --panel-2: #1e1e25;
+    --line: #2b2b33;
+    --amber: #ff6a2b;
+    --cyan: #23e0d8;
+    --text: #ece8e0;
+    --text-dim: #8b8a92;
+    --danger: #ff4d4d;
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(255,106,43,.10), transparent 60%),
+      radial-gradient(1200px 600px at 85% 110%, rgba(35,224,216,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Space Mono', monospace;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Anton', sans-serif; letter-spacing:.5px;}
+
+  /* ---------- ONBOARDING ---------- */
+  #onboard{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+    text-align:center;
+  }
+  .brand{
+    font-size:clamp(48px, 10vw, 110px);
+    line-height:.9;
+    margin:0 0 6px;
+    background:linear-gradient(90deg, var(--amber), #ffb37a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-transform:uppercase;
+  }
+  .brand-sub{
+    color:var(--text-dim);
+    font-size:13px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    margin-bottom:48px;
+  }
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+    max-width:960px;
+    width:100%;
+    margin-bottom:44px;
+  }
+  .step{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 16px;
+    text-align:left;
+    position:relative;
+    overflow:hidden;
+  }
+  .step::before{
+    content:attr(data-n);
+    font-family:'Anton', sans-serif;
+    font-size:56px;
+    color:var(--line);
+    position:absolute;
+    top:-8px;
+    right:6px;
+    z-index:0;
+  }
+  .step h3{
+    font-family:'Anton', sans-serif;
+    font-size:18px;
+    margin:0 0 8px;
+    color:var(--amber);
+    position:relative;
+    z-index:1;
+  }
+  .step p{
+    font-size:12.5px;
+    line-height:1.6;
+    color:var(--text-dim);
+    margin:0;
+    position:relative;
+    z-index:1;
+  }
+  #startBtn{
+    font-family:'Anton', sans-serif;
+    font-size:22px;
+    letter-spacing:1px;
+    background:var(--amber);
+    color:#161616;
+    border:none;
+    padding:16px 48px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    text-transform:uppercase;
+    transition:transform .12s ease, box-shadow .12s ease;
+    box-shadow:0 0 0 rgba(255,106,43,0);
+  }
+  #startBtn:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(255,106,43,.35); }
+  #startBtn:active{ transform:translateY(0); }
+
+  @media (max-width:780px){
+    .steps{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:480px){
+    .steps{grid-template-columns:1fr;}
+  }
+
+  /* ---------- APP ---------- */
+  #app{ display:none; min-height:100vh; padding:18px 18px 60px; }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 4px 22px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:22px;
+  }
+  .topbar .logo{ font-family:'Anton',sans-serif; font-size:22px; letter-spacing:1px; }
+  .logo span{color:var(--amber);}
+  .topbar button.ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    padding:8px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .topbar button.ghost:hover{ border-color:var(--amber); color:var(--amber); }
+
+  .decks{
+    display:grid;
+    grid-template-columns:1fr 220px 1fr;
+    gap:20px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  @media (max-width:980px){
+    .decks{grid-template-columns:1fr; }
+    .mixer{order:3;}
+  }
+
+  .deck{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .deck.b{ border-top:2px solid var(--cyan); }
+  .deck.a{ border-top:2px solid var(--amber); }
+  .deck-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .deck-name{ font-family:'Anton',sans-serif; font-size:15px; letter-spacing:1px; }
+  .deck.a .deck-name{ color:var(--amber); }
+  .deck.b .deck-name{ color:var(--cyan); }
+  .track-title{ font-size:11px; color:var(--text-dim); max-width:60%; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+  .platter-wrap{ display:flex; justify-content:center; margin:10px 0 18px; }
+  .platter{
+    width:170px; height:170px; border-radius:50%;
+    background:
+      repeating-radial-gradient(circle at center, #101014 0px, #101014 2px, #0a0a0c 3px, #0a0a0c 4px);
+    border:6px solid #0a0a0c;
+    position:relative;
+    box-shadow: inset 0 0 20px rgba(0,0,0,.7), 0 6px 18px rgba(0,0,0,.5);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .platter .label{
+    width:56px; height:56px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Anton',sans-serif; font-size:10px; text-align:center; color:#101014;
+  }
+  .deck.a .platter .label{ background:linear-gradient(135deg,var(--amber), #ffb37a); }
+  .deck.b .platter .label{ background:linear-gradient(135deg,var(--cyan), #9ffaf5); }
+  .platter.spin{ animation: spin 2.2s linear infinite; }
+  @keyframes spin{ from{transform:rotate(0);} to{transform:rotate(360deg);} }
+
+  .upload-row{ margin-bottom:14px; }
+  .upload-btn{
+    display:block; width:100%; text-align:center;
+    background:var(--panel-2); border:1px dashed var(--line);
+    color:var(--text-dim); font-size:11px; letter-spacing:1px; text-transform:uppercase;
+    padding:12px; border-radius:var(--radius); cursor:pointer;
+  }
+  .upload-btn:hover{ border-color:var(--text-dim); color:var(--text); }
+  input[type=file]{ display:none; }
+
+  .controls-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .playbtn{
+    flex:1; font-family:'Anton',sans-serif; font-size:14px; letter-spacing:1px;
+    border:none; border-radius:var(--radius); padding:12px; cursor:pointer; text-transform:uppercase;
+  }
+  .deck.a .playbtn{ background:var(--amber); color:#161616; }
+  .deck.b .playbtn{ background:var(--cyan); color:#161616; }
+  .playbtn:disabled{ background:var(--line); color:var(--text-dim); cursor:not-allowed; }
+
+  .slider-block{ margin-bottom:12px; }
+  .slider-label{ display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;}
+  input[type=range]{ width:100%; accent-color: var(--amber); }
+  .deck.b input[type=range]{ accent-color: var(--cyan); }
+
+  .lyrics-box{ margin-top:16px; }
+  .lyrics-box label{ font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px;}
+  .lyrics-box textarea{
+    width:100%; min-height:70px; resize:vertical;
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    font-family:'Space Mono', monospace; font-size:12px; padding:10px; border-radius:var(--radius);
+  }
+  .lyrics-display{
+    margin-top:10px; min-height:26px; font-size:13px; line-height:1.5;
+    color:var(--text); border-left:2px solid var(--line); padding-left:10px;
+  }
+  .deck.a .lyrics-display{ border-left-color:var(--amber); }
+  .deck.b .lyrics-display{ border-left-color:var(--cyan); }
+
+  /* MIXER */
+  .mixer{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 16px; display:flex; flex-direction:column; align-items:center; gap:18px;
+  }
+  .mixer h4{ font-family:'Anton',sans-serif; font-size:12px; letter-spacing:1px; color:var(--text-dim); margin:0; text-transform:uppercase;}
+  .vu{ display:flex; gap:4px; height:70px; align-items:flex-end; }
+  .vu i{ width:6px; background:var(--line); border-radius:2px; transition:height .06s linear; }
+  .crossfader-wrap{ width:100%; }
+  .crossfader-labels{ display:flex; justify-content:space-between; font-size:10px; color:var(--text-dim); margin-bottom:6px;}
+  #crossfader{ width:100%; }
+  .master-vol{ width:100%; }
+
+  footer{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:40px; }
+  footer a{ color:var(--amber); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<!-- ================= ONBOARDING ================= -->
+<section id="onboard">
+  <h1 class="brand">DECKYARD</h1>
+  <div class="brand-sub">bass · rock · o'z ovozing</div>
+
+  <div class="steps">
+    <div class="step" data-n="1">
+      <h3>Musiqa yukla</h3>
+      <p>A va B deckka o'zingdagi mp3/wav fayllarni yukla. Bass, rok — nima yoqsa shuni qo'y.</p>
+    </div>
+    <div class="step" data-n="2">
+      <h3>So'zlarni yoz</h3>
+      <p>Har bir deck ostidagi maydonchaga qo'shiq so'zlarini yoki matningni kiritib qo'y, ekranda chiqib turadi.</p>
+    </div>
+    <div class="step" data-n="3">
+      <h3>Aralashtir</h3>
+      <p>O'rtadagi krossfader bilan ikkala deck ovozini bir-biriga o'tkaz, ovoz balandligini sozla.</p>
+    </div>
+    <div class="step" data-n="4">
+      <h3>O'ynat</h3>
+      <p>Play tugmasini bos — plastinka aylanadi, sen esa haqiqiy DJ kabi boshqarasan.</p>
+    </div>
+  </div>
+
+  <button id="startBtn">Boshlash</button>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="topbar">
+    <div class="logo">DECK<span>YARD</span></div>
+    <button class="ghost" id="backBtn">← Qo'llanma</button>
+  </div>
+
+  <div class="decks">
+
+    <!-- DECK A -->
+    <div class="deck a">
+      <div class="deck-head">
+        <div class="deck-name">DECK A</div>
+        <div class="track-title" id="titleA">fayl yuklanmagan</div>
+      </div>
+
+      <div class="platter-wrap">
+        <div class="platter" id="platterA"><div class="label">A</div></div>
+      </div>
+
+      <div class="upload-row">
+        <label class="upload-btn" for="fileA">+ Musiqa yuklash (mp3/wav)</label>
+        <input type="file" id="fileA" accept="audio/*">
+      </div>
+
+      <div class="controls-row">
+        <button class="playbtn" id="playA" disabled>Play</button>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-label"><span>Ovoz</span><span id="volAval">80%</span></div>
+        <input type="range" id="volA" min="0" max="100" value="80">
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span>Tezlik</span><span id="rateAval">1.00x</span></div>
+        <input type="range" id="rateA" min="70" max="130" value="100">
+      </div>
+
+      <div class="lyrics-box">
+        <label>So'zlar / matn</label>
+        <textarea id="lyricsA" placeholder="Bu yerga qo'shiq so'zlarini yoz..."></textarea>
+        <div class="lyrics-display" id="lyricsDisplayA"></div>
+      </div>
+    </div>
+
+    <!-- MIXER -->
+    <div class="mixer">
+      <h4>Master</h4>
+      <div class="vu" id="vu">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+
+      <div class="crossfader-wrap">
+        <div class="crossfader-labels"><span>A</span><span>B</span></div>
+        <input type="range" id="crossfader" min="0" max="100" value="50">
+      </div>
+
+      <div class="slider-block master-vol">
+        <div class="slider-label"><span>Master ovoz</span><span id="masterVolVal">100%</span></div>
+        <input type="range" id="masterVol" min="0" max="100" value="100">
+      </div>
+    </div>
+
+    <!-- DECK B -->
+    <div class="deck b">
+      <div class="deck-head">
+        <div class="deck-name">DECK B</div>
+        <div class="track-title" id="titleB">fayl yuklanmagan</div>
+      </div>
+
+      <div class="platter-wrap">
+        <div class="platter" id="platterB"><div class="label">B</div></div>
+      </div>
+
+      <div class="upload-row">
+        <label class="upload-btn" for="fileB">+ Musiqa yuklash (mp3/wav)</label>
+        <input type="file" id="fileB" accept="audio/*">
+      </div>
+
+      <div class="controls-row">
+        <button class="playbtn" id="playB" disabled>Play</button>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-label"><span>Ovoz</span><span id="volBval">80%</span></div>
+        <input type="range" id="volB" min="0" max="100" value="80">
+      </div>
+      <div class="slider-block">
+        <div class="slider-label"><span>Tezlik</span><span id="rateBval">1.00x</span></div>
+        <input type="range" id="rateB" min="70" max="130" value="100">
+      </div>
+
+      <div class="lyrics-box">
+        <label>So'zlar / matn</label>
+        <textarea id="lyricsB" placeholder="Bu yerga qo'shiq so'zlarini yoz..."></textarea>
+        <div class="lyrics-display" id="lyricsDisplayB"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>DECKYARD — brauzeringda ishlaydigan oddiy DJ stoli. Fayllar hech qayerga yuklanmaydi, hammasi shu qurilmada qoladi.</footer>
+</div>
+
+<script>
+(function(){
+  // ---------- navigation ----------
+  const onboard = document.getElementById('onboard');
+  const app = document.getElementById('app');
+  document.getElementById('startBtn').addEventListener('click', () => {
+    onboard.style.display = 'none';
+    app.style.display = 'block';
+  });
+  document.getElementById('backBtn').addEventListener('click', () => {
+    app.style.display = 'none';
+    onboard.style.display = 'flex';
+  });
+
+  // ---------- audio engine ----------
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioCtx();
+
+  const masterGain = ctx.createGain();
+  masterGain.connect(ctx.destination);
+
+  // analyser for VU meter
+  const analyser = ctx.createAnalyser();
+  analyser.fftSize = 64;
+  masterGain.connect(analyser);
+  const vuData = new Uint8Array(analyser.frequencyBinCount);
+  const vuBars = document.querySelectorAll('#vu i');
+
+  function animateVU(){
+    analyser.getByteFrequencyData(vuData);
+    vuBars.forEach((bar, i) => {
+      const v = vuData[i * 3] || 0;
+      bar.style.height = Math.max(4, (v/255)*70) + 'px';
+      bar.style.background = v > 180 ? 'var(--danger)' : (v > 90 ? 'var(--amber)' : 'var(--line)');
+    });
+    requestAnimationFrame(animateVU);
+  }
+  animateVU();
+
+  function makeDeck(id){
+    const audio = new Audio();
+    audio.crossOrigin = 'anonymous';
+    const source = ctx.createMediaElementSource(audio);
+    const gainNode = ctx.createGain();
+    const crossGain = ctx.createGain(); // controlled by crossfader
+    source.connect(gainNode);
+    gainNode.connect(crossGain);
+    crossGain.connect(masterGain);
+    return { audio, gainNode, crossGain };
+  }
+
+  const deckA = makeDeck('A');
+  const deckB = makeDeck('B');
+
+  function setupDeck(letter, deck){
+    const fileInput = document.getElementById('file'+letter);
+    const titleEl = document.getElementById('title'+letter);
+    const playBtn = document.getElementById('play'+letter);
+    const platter = document.getElementById('platter'+letter);
+    const volSlider = document.getElementById('vol'+letter);
+    const volVal = document.getElementById('vol'+letter+'val');
+    const rateSlider = document.getElementById('rate'+letter);
+    const rateVal = document.getElementById('rate'+letter+'val');
+    const lyricsArea = document.getElementById('lyrics'+letter);
+    const lyricsDisplay = document.getElementById('lyricsDisplay'+letter);
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const url = URL.createObjectURL(file);
+      deck.audio.src = url;
+      titleEl.textContent = file.name;
+      playBtn.disabled = false;
+      playBtn.textContent = 'Play';
+      platter.classList.remove('spin');
+    });
+
+    playBtn.addEventListener('click', () => {
+      if(ctx.state === 'suspended') ctx.resume();
+      if(deck.audio.paused){
+        deck.audio.play();
+        playBtn.textContent = 'Pause';
+        platter.classList.add('spin');
+      } else {
+        deck.audio.pause();
+        playBtn.textContent = 'Play';
+        platter.classList.remove('spin');
+      }
+    });
+
+    deck.audio.addEventListener('ended', () => {
+      playBtn.textContent = 'Play';
+      platter.classList.remove('spin');
+    });
+
+    volSlider.addEventListener('input', () => {
+      const v = volSlider.value;
+      volVal.textContent = v + '%';
+      deck.gainNode.gain.value = v/100;
+    });
+    deck.gainNode.gain.value = 0.8;
+
+    rateSlider.addEventListener('input', () => {
+      const r = rateSlider.value/100;
+      rateVal.textContent = r.toFixed(2)+'x';
+      deck.audio.playbackRate = r;
+    });
+
+    lyricsArea.addEventListener('input', () => {
+      lyricsDisplay.textContent = lyricsArea.value;
+    });
+  }
+
+  setupDeck('A', deckA);
+  setupDeck('B', deckB);
+
+  // crossfader: 0 = full A, 100 = full B (equal-power)
+  const crossfader = document.getElementById('crossfader');
+  function applyCrossfade(){
+    const x = crossfader.value/100; // 0..1
+    const gA = Math.cos(x * 0.5 * Math.PI);
+    const gB = Math.cos((1-x) * 0.5 * Math.PI);
+    deckA.crossGain.gain.value = gA;
+    deckB.crossGain.gain.value = gB;
+  }
+  crossfader.addEventListener('input', applyCrossfade);
+  applyCrossfade();
+
+  // master volume
+  const masterVol = document.getElementById('masterVol');
+  const masterVolVal = document.getElementById('masterVolVal');
+  masterVol.addEventListener('input', () => {
+    masterVolVal.textContent = masterVol.value + '%';
+    masterGain.gain.value = masterVol.value/100;
+  });
+
+})();
+</script>
+
+</body>
+</html>
